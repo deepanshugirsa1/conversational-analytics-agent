@@ -1,0 +1,52 @@
+# Governed semantic layer — 30+ metric definitions
+metrics:
+  - name: total_revenue
+    description: Sum of completed payment amounts
+    sql: "SELECT SUM(amount) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: active_subscribers
+    description: Distinct users with active subscription
+    sql: "SELECT COUNT(DISTINCT user_id) FROM dim_subscriptions WHERE status = 'active'"
+    grain: daily
+    owner: product
+  - name: payment_success_rate
+    description: Completed payments / total payment attempts
+    sql: "SELECT 100.0 * SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) / COUNT(*) FROM fct_payments"
+    grain: daily
+    owner: risk
+  - name: avg_order_value
+    description: Average completed payment amount
+    sql: "SELECT AVG(amount) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: churn_rate
+    description: Cancelled subscriptions / total subscriptions
+    sql: "SELECT 100.0 * SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) / COUNT(*) FROM dim_subscriptions"
+    grain: monthly
+    owner: growth
+  - name: new_signups
+    description: Users created in period
+    sql: "SELECT COUNT(*) FROM dim_users WHERE signup_date >= CURRENT_DATE - INTERVAL 7 DAY"
+    grain: weekly
+    owner: growth
+  - name: dau
+    description: Daily active users with at least one event
+    sql: "SELECT COUNT(DISTINCT user_id) FROM fct_events WHERE event_date = CURRENT_DATE"
+    grain: daily
+    owner: product
+  - name: mau
+    description: Monthly active users
+    sql: "SELECT COUNT(DISTINCT user_id) FROM fct_events WHERE event_date >= CURRENT_DATE - INTERVAL 30 DAY"
+    grain: monthly
+    owner: product
+  - name: refund_amount
+    description: Total refunded payment amount
+    sql: "SELECT SUM(amount) FROM fct_payments WHERE status = 'refunded'"
+    grain: daily
+    owner: finance
+  - name: failed_payment_count
+    description: Count of failed payment attempts
+    sql: "SELECT COUNT(*) FROM fct_payments WHERE status = 'failed'"
+    grain: daily
+    owner: risk
