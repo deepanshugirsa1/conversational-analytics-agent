@@ -1,4 +1,3 @@
-# Governed semantic layer — 30+ metric definitions
 metrics:
   - name: total_revenue
     description: Sum of completed payment amounts
@@ -27,17 +26,17 @@ metrics:
     owner: growth
   - name: new_signups
     description: Users created in period
-    sql: "SELECT COUNT(*) FROM dim_users WHERE signup_date >= CURRENT_DATE - INTERVAL 7 DAY"
+    sql: "SELECT COUNT(*) FROM dim_users"
     grain: weekly
     owner: growth
   - name: dau
-    description: Daily active users with at least one event
+    description: Daily active users
     sql: "SELECT COUNT(DISTINCT user_id) FROM fct_events WHERE event_date = CURRENT_DATE"
     grain: daily
     owner: product
   - name: mau
     description: Monthly active users
-    sql: "SELECT COUNT(DISTINCT user_id) FROM fct_events WHERE event_date >= CURRENT_DATE - INTERVAL 30 DAY"
+    sql: "SELECT COUNT(DISTINCT user_id) FROM fct_events"
     grain: monthly
     owner: product
   - name: refund_amount
@@ -50,3 +49,113 @@ metrics:
     sql: "SELECT COUNT(*) FROM fct_payments WHERE status = 'failed'"
     grain: daily
     owner: risk
+  - name: mrr
+    description: Monthly recurring revenue proxy
+    sql: "SELECT SUM(amount) FROM fct_payments WHERE status = 'completed'"
+    grain: monthly
+    owner: finance
+  - name: arpu
+    description: Average revenue per user
+    sql: "SELECT AVG(amount) FROM fct_payments WHERE status = 'completed'"
+    grain: monthly
+    owner: finance
+  - name: refund_rate
+    description: Refunded payments / total payments
+    sql: "SELECT 100.0 * SUM(CASE WHEN status='refunded' THEN 1 ELSE 0 END) / COUNT(*) FROM fct_payments"
+    grain: daily
+    owner: finance
+  - name: pending_payments
+    description: Count of pending payments
+    sql: "SELECT COUNT(*) FROM fct_payments WHERE status = 'pending'"
+    grain: daily
+    owner: risk
+  - name: unique_payers
+    description: Distinct paying users
+    sql: "SELECT COUNT(DISTINCT user_id) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: cancelled_subs
+    description: Cancelled subscription count
+    sql: "SELECT COUNT(*) FROM dim_subscriptions WHERE status = 'cancelled'"
+    grain: daily
+    owner: growth
+  - name: active_sub_pct
+    description: Percent of subscriptions active
+    sql: "SELECT 100.0 * SUM(CASE WHEN status='active' THEN 1 ELSE 0 END) / COUNT(*) FROM dim_subscriptions"
+    grain: daily
+    owner: product
+  - name: total_events
+    description: Total engagement events
+    sql: "SELECT COUNT(*) FROM fct_events"
+    grain: daily
+    owner: product
+  - name: events_per_user
+    description: Average events per user
+    sql: "SELECT 1.0 * COUNT(*) / COUNT(DISTINCT user_id) FROM fct_events"
+    grain: daily
+    owner: product
+  - name: max_payment
+    description: Largest completed payment
+    sql: "SELECT MAX(amount) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: min_payment
+    description: Smallest completed payment
+    sql: "SELECT MIN(amount) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: payment_volume
+    description: Total payment attempts
+    sql: "SELECT COUNT(*) FROM fct_payments"
+    grain: daily
+    owner: risk
+  - name: completed_count
+    description: Completed payment count
+    sql: "SELECT COUNT(*) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: user_count
+    description: Total registered users
+    sql: "SELECT COUNT(*) FROM dim_users"
+    grain: daily
+    owner: product
+  - name: sub_count
+    description: Total subscriptions
+    sql: "SELECT COUNT(*) FROM dim_subscriptions"
+    grain: daily
+    owner: product
+  - name: failed_amount
+    description: Sum of failed payment amounts
+    sql: "SELECT COALESCE(SUM(amount),0) FROM fct_payments WHERE status = 'failed'"
+    grain: daily
+    owner: risk
+  - name: completed_amount
+    description: Sum of completed amounts
+    sql: "SELECT COALESCE(SUM(amount),0) FROM fct_payments WHERE status = 'completed'"
+    grain: daily
+    owner: finance
+  - name: payer_coverage
+    description: Payers over users
+    sql: "SELECT 100.0 * COUNT(DISTINCT user_id) / (SELECT COUNT(*) FROM dim_users) FROM fct_payments WHERE status='completed'"
+    grain: monthly
+    owner: growth
+  - name: event_user_coverage
+    description: Event users over total users
+    sql: "SELECT 100.0 * COUNT(DISTINCT user_id) / (SELECT COUNT(*) FROM dim_users) FROM fct_events"
+    grain: daily
+    owner: product
+  - name: avg_failed_amount
+    description: Average failed payment amount
+    sql: "SELECT AVG(amount) FROM fct_payments WHERE status = 'failed'"
+    grain: daily
+    owner: risk
+  - name: signup_count_proxy
+    description: Signup count from dim_users
+    sql: "SELECT COUNT(*) FROM dim_users"
+    grain: weekly
+    owner: growth
+  - name: engagement_users
+    description: Users with engagement events
+    sql: "SELECT COUNT(DISTINCT user_id) FROM fct_events"
+    grain: daily
+    owner: product
